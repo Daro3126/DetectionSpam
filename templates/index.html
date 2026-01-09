@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Spam Detection System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            max-width: 800px;
+            margin: auto;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        button {
+            margin-top: 10px;
+            padding: 12px 20px;
+            background-color: #007bff;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+        .spam {
+            color: red;
+        }
+        .ham {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <h1>Spam Detection System</h1>
+    <form id="spamForm">
+        <textarea name="text" id="text" placeholder="Enter your message here..."></textarea>
+        <br>
+        <button type="submit">Check for Spam</button>
+    </form>
+
+    <div id="result" style="display:none;">
+        <h3>Result:</h3>
+        <p id="classification"></p>
+        <p id="probability"></p>
+    </div>
+
+    <script>
+        const form = document.getElementById("spamForm");
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+            const text = document.getElementById("text").value;
+            const data = new FormData();
+            data.append("text", text);
+
+            fetch("/predict", {
+                method: "POST",
+                body: data
+            })
+            .then(res => res.json())
+            .then(data => {
+                const resultDiv = document.getElementById("result");
+                resultDiv.style.display = "block";
+                const classification = document.getElementById("classification");
+                const probability = document.getElementById("probability");
+
+                if (data.result && data.probability) {
+                    classification.innerText = `Classification: ${data.result}`;
+                    classification.className = data.result.toLowerCase();
+                    probability.innerText = `Spam Probability: ${data.probability}`;
+                } else {
+                    classification.innerText = `Error: ${data.error}`;
+                    classification.className = "";
+                    probability.innerText = "";
+                }
+            })
+            .catch(error => {
+                console.error("Erreur:", error);
+            });
+        });
+    </script>
+</body>
+</html>
